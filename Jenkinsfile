@@ -117,21 +117,28 @@ pipeline {
 					 		withMaven(
 					 			globalMavenSettingsConfig: "${env.MAVEN_CONFIG_ID}"
 					 		) {
-					 		  	bat 'mvn -U -Dinstall4j.verbose=true -Dbuild.mediaTypes=windows,windowsArchive ' +
-					 		  	    '"-Dbuild.projectProperties=%BUILD_PROPERTIES%" ' +
-				 		  	        '-DbuildInstaller=true clean package'
-					 		  	
-					 		  	/* Stash installers */
-			        			stash includes: 'push-sftp/target/media/*', name: 'windows-cli'
-			        			stash includes: 'push-sftp-gui/target/media/*', name: 'windows-gui'
-			        			
-			        			/* Stash updates.xml */
-			        			dir('push-sftp-gui/target/media') {
-									stash includes: 'updates.xml', name: 'windows-gui-updates-xml'
-			        			}
-			        			dir('push-sftp/target/media') {
-									stash includes: 'updates.xml', name: 'windows-updates-xml'
-			        			}
+                                withCredentials([string(credentialsId: 'windows-signing-etoken-pin', variable: 'SIGNING_PIN')]) {
+                                    withCredentials([usernamePassword(credentialsId: 'athene', usernameVariable: 'ATHENE_USERNAME', passwordVariable: 'ATHENE_PASSWORD')]) {
+                                
+        					 		  	bat 'mvn -U -Dinstall4j.verbose=true -Dbuild.mediaTypes=windows,windowsArchive ' +
+        					 		  	    '-Dathene.repo=jadaptive ' +
+                                            '-Dathene.windows.sign.passphrase="%SIGNING_PIN%" ' +
+        					 		  	    '"-Dbuild.projectProperties=%BUILD_PROPERTIES%" ' +
+        				 		  	        '-DbuildInstaller=true clean package'
+        					 		  	
+        					 		  	/* Stash installers */
+        			        			stash includes: 'push-sftp/target/media/*', name: 'windows-cli'
+        			        			stash includes: 'push-sftp-gui/target/media/*', name: 'windows-gui'
+        			        			
+        			        			/* Stash updates.xml */
+        			        			dir('push-sftp-gui/target/media') {
+        									stash includes: 'updates.xml', name: 'windows-gui-updates-xml'
+        			        			}
+        			        			dir('push-sftp/target/media') {
+        									stash includes: 'updates.xml', name: 'windows-updates-xml'
+        			        			}
+        			        		}
+        			        	}
 					 		}
         				}
 					}

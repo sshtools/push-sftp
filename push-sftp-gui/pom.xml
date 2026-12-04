@@ -5,7 +5,7 @@
 	<artifactId>push-sftp-gui</artifactId>
 	<parent>
 		<groupId>com.sshtools</groupId>
-		<version>0.9.1</version>
+        <version>0.9.2-SNAPSHOT</version>
 		<artifactId>push-sftp-group</artifactId>
 		<relativePath>..</relativePath>
 	</parent>
